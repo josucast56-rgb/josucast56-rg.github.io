@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hábitos Atómicos — Tu Plataforma Personal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =============================================
+   VARIABLES Y RESET GLOBAL
+============================================= */
+:root {
+  --azul-oscuro: #0A2463;
+  --azul-principal: #1E6AC1;
+  --azul-claro: #3DA5D9;
+  --azul-suave: #EFF6FF;
+  --blanco: #FFFFFF;
+  --gris-100: #F8FAFC;
+  --gris-200: #E2E8F0;
+  --gris-300: #CBD5E1;
+  --gris-500: #64748B;
+  --gris-700: #334155;
+  --gris-900: #0F172A;
+  --verde: #22C55E;
+  --amarillo: #F59E0B;
+  --rojo: #EF4444;
+  --naranja: #F97316;
+  --morado: #8B5CF6;
+  --rosa: #EC4899;
+  --sidebar-w: 240px;
+  --radius: 12px;
+  --shadow: 0 2px 16px rgba(10,36,99,0.08);
+  --shadow-lg: 0 8px 32px rgba(10,36,99,0.14);
+  --transition: 0.22s cubic-bezier(.4,0,.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--azul-suave);
+  color: var(--gris-900);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+input, textarea, select { font-family: inherit; }
+
+/* =============================================
+   PANTALLA DE BIENVENIDA
+============================================= */
+#pantalla-bienvenida {
+  position: fixed; inset: 0;
+  background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-principal) 60%, var(--azul-claro) 100%);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.5s, transform 0.5s;
+}
+#pantalla-bienvenida.oculto { opacity: 0; pointer-events: none; transform: scale(1.04); }
+
+.bienvenida-card {
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 24px;
+  padding: 48px 44px;
+  width: 90%; max-width: 480px;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.3);
+  text-align: center;
+  animation: fadeUp 0.6s ease;
+}
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(24px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+.bienvenida-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.2rem;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.bienvenida-subtitulo {
+  color: rgba(255,255,255,0.65);
+  font-size: 0.9rem;
+  margin-bottom: 36px;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.bienvenida-input {
+  width: 100%;
+  background: rgba(255,255,255,0.12);
+  border: 1.5px solid rgba(255,255,255,0.25);
+  border-radius: 10px;
+  padding: 14px 18px;
+  color: #fff;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color var(--transition);
+  margin-bottom: 14px;
+}
+.bienvenida-input::placeholder { color: rgba(255,255,255,0.45); }
+.bienvenida-input:focus { border-color: var(--azul-claro); }
+.bienvenida-btn {
+  width: 100%;
+  background: var(--azul-claro);
+  color: #fff;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background var(--transition), transform var(--transition);
+  margin-bottom: 22px;
+}
+.bienvenida-btn:hover { background: #2b8fb8; transform: translateY(-1px); }
+.bienvenida-divider { color: rgba(255,255,255,0.35); font-size: 0.82rem; margin-bottom: 16px; }
+.perfiles-lista { display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto; }
+.perfil-item {
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(255,255,255,0.09);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background var(--transition);
+  color: #fff;
+}
+.perfil-item:hover { background: rgba(255,255,255,0.18); }
+.perfil-avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--azul-claro);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+/* =============================================
+   LAYOUT PRINCIPAL
+============================================= */
+#app { display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--azul-oscuro);
+  position: fixed; top: 0; left: 0; bottom: 0;
+  display: flex; flex-direction: column;
+  z-index: 100;
+  transition: transform var(--transition);
+}
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-logo-titulo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.3rem;
+  color: #fff;
+  line-height: 1.2;
+}
+.sidebar-logo-sub {
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.45);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 3px;
+}
+
+.nav-lista { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  color: rgba(255,255,255,0.6);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+}
+.nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+.nav-item.activo {
+  background: rgba(61,165,217,0.2);
+  color: var(--azul-claro);
+}
+.nav-item.activo::before {
+  content: '';
+  position: absolute; left: 0; top: 20%; bottom: 20%;
+  width: 3px; border-radius: 0 3px 3px 0;
+  background: var(--azul-claro);
+}
+.nav-icono { font-size: 1.2rem; width: 22px; text-align: center; }
+
+.sidebar-bottom {
+  padding: 16px 12px 24px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-usuario {
+  display: flex; align-items: center; gap: 11px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.sidebar-usuario:hover { background: rgba(255,255,255,0.07); }
+.usuario-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--azul-claro), var(--azul-principal));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.9rem; color: #fff;
+  flex-shrink: 0;
+}
+.usuario-nombre { color: #fff; font-size: 0.88rem; font-weight: 500; }
+.usuario-rol { color: rgba(255,255,255,0.4); font-size: 0.72rem; }
+
+/* CONTENIDO PRINCIPAL */
+.contenido {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  display: flex; flex-direction: column;
+  min-height: 100vh;
+}
+
+/* TOPBAR */
+.topbar {
+  background: var(--blanco);
+  border-bottom: 1px solid var(--gris-200);
+  padding: 0 32px;
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 1px 0 rgba(10,36,99,0.06);
+}
+.topbar-titulo { font-size: 1.15rem; font-weight: 600; color: var(--azul-oscuro); }
+.topbar-acciones { display: flex; align-items: center; gap: 12px; }
+.topbar-avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--azul-claro), var(--azul-principal));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.9rem; color: #fff;
+  cursor: pointer;
+}
+.btn-cambiar-perfil {
+  background: var(--azul-suave);
+  color: var(--azul-principal);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background var(--transition);
+}
+.btn-cambiar-perfil:hover { background: #dbeafe; }
+
+.btn-menu-movil {
+  display: none;
+  background: none; border: none;
+  color: var(--azul-oscuro); font-size: 1.4rem;
+  cursor: pointer;
+}
+
+/* SECCIÓN GENERAL */
+.seccion {
+  padding: 32px;
+  flex: 1;
+  animation: fadeIn 0.3s ease;
+  display: none;
+}
+.seccion.activa { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.seccion-titulo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.8rem;
+  color: var(--azul-oscuro);
+  margin-bottom: 6px;
+}
+.seccion-subtitulo { color: var(--gris-500); font-size: 0.9rem; margin-bottom: 28px; }
+
+/* CARDS */
+.card {
+  background: var(--blanco);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  transition: box-shadow var(--transition);
+}
+.card:hover { box-shadow: var(--shadow-lg); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+/* BADGES DE CATEGORÍA */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.badge-salud { background: #DCFCE7; color: #15803D; }
+.badge-mente { background: #EDE9FE; color: #6D28D9; }
+.badge-relaciones { background: #FCE7F3; color: #9D174D; }
+.badge-trabajo { background: #DBEAFE; color: #1D4ED8; }
+.badge-finanzas { background: #FEF3C7; color: #92400E; }
+.badge-espiritual { background: #F0FDF4; color: #166534; }
+
+/* =============================================
+   DASHBOARD
+============================================= */
+.frase-dia {
+  background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-principal));
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  color: #fff;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.frase-dia::before {
+  content: '"';
+  position: absolute; top: -20px; left: 20px;
+  font-size: 120px; font-family: 'DM Serif Display', serif;
+  color: rgba(255,255,255,0.06);
+  line-height: 1;
+}
+.frase-dia-texto {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  margin-bottom: 10px;
+  position: relative;
+}
+.frase-dia-autor { font-size: 0.8rem; color: rgba(255,255,255,0.6); position: relative; }
+
+.stat-card { text-align: center; }
+.stat-numero {
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: var(--azul-principal);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.stat-label { font-size: 0.82rem; color: var(--gris-500); font-weight: 500; }
+
+.card-titulo { font-size: 1rem; font-weight: 700; color: var(--azul-oscuro); margin-bottom: 16px; }
+
+/* Gráfica semanal */
+.grafica-barras { display: flex; align-items: flex-end; gap: 8px; height: 80px; }
+.barra-dia {
+  flex: 1; border-radius: 4px 4px 0 0;
+  position: relative;
+  min-height: 4px;
+  transition: all 0.4s ease;
+  cursor: pointer;
+}
+.barra-dia:hover { opacity: 0.8; }
+.barra-label { text-align: center; font-size: 0.7rem; color: var(--gris-500); margin-top: 6px; }
+
+/* Calendario mini */
+.calendario-mini { }
+.cal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.cal-mes { font-weight: 600; font-size: 0.9rem; color: var(--azul-oscuro); }
+.cal-dias-sem {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 2px; margin-bottom: 4px;
+}
+.cal-dia-sem { text-align: center; font-size: 0.65rem; color: var(--gris-500); font-weight: 600; }
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+.cal-dia {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 500;
+  background: var(--gris-100);
+  color: var(--gris-500);
+}
+.cal-dia.hoy { border: 2px solid var(--azul-principal); color: var(--azul-principal); font-weight: 700; }
+.cal-dia.verde { background: #DCFCE7; color: #15803D; }
+.cal-dia.amarillo { background: #FEF3C7; color: #92400E; }
+.cal-dia.rojo { background: #FEE2E2; color: #991B1B; }
+.cal-dia.futuro { opacity: 0.3; }
+.cal-dia.vacio { background: transparent; }
+
+/* Top hábitos */
+.top-habitos { display: flex; flex-direction: column; gap: 12px; }
+.top-habito-item { display: flex; align-items: center; gap: 14px; }
+.top-habito-icono { font-size: 1.4rem; }
+.top-habito-info { flex: 1; }
+.top-habito-nombre { font-size: 0.88rem; font-weight: 600; color: var(--gris-900); }
+.top-habito-racha { font-size: 0.75rem; color: var(--gris-500); }
+.top-habito-bar { width: 80px; height: 6px; background: var(--gris-200); border-radius: 3px; overflow: hidden; }
+.top-habito-fill { height: 100%; background: var(--azul-claro); border-radius: 3px; }
+
+/* =============================================
+   MIS HÁBITOS
+============================================= */
+.habitos-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px;
+}
+.btn-primario {
+  background: var(--azul-principal);
+  color: #fff;
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all var(--transition);
+  display: flex; align-items: center; gap: 8px;
+}
+.btn-primario:hover { background: var(--azul-oscuro); transform: translateY(-1px); }
+.btn-secundario {
+  background: var(--azul-suave);
+  color: var(--azul-principal);
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+.btn-secundario:hover { background: #dbeafe; }
+
+.habitos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+
+/* Card de hábito */
+.habito-card {
+  background: var(--blanco);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.habito-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.habito-card.completado-hoy { border-left: 4px solid var(--verde); }
+
+.habito-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+.habito-icono-nombre { display: flex; align-items: center; gap: 12px; }
+.habito-emoji { font-size: 1.8rem; }
+.habito-nombre { font-size: 0.95rem; font-weight: 700; color: var(--azul-oscuro); }
+.habito-desc { font-size: 0.78rem; color: var(--gris-500); margin-top: 2px; }
+.habito-acciones { display: flex; gap: 6px; }
+.btn-icono {
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem;
+  color: var(--gris-500);
+  transition: all var(--transition);
+}
+.btn-icono:hover { background: var(--gris-100); color: var(--azul-principal); }
+
+.habito-meta { display: flex; align-items: center; justify-content: space-between; margin: 14px 0; }
+.habito-racha { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--gris-700); }
+.racha-num { font-weight: 700; font-size: 1.1rem; color: var(--azul-principal); }
+
+/* Botón de completar */
+.btn-completar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--gris-100);
+  border: 2.5px solid var(--gris-300);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+  color: var(--gris-300);
+}
+.btn-completar:hover { border-color: var(--verde); color: var(--verde); transform: scale(1.08); }
+.btn-completar.hecho {
+  background: var(--verde);
+  border-color: var(--verde);
+  color: #fff;
+  transform: scale(1.05);
+}
+
+/* Mini historial 7 días */
+.mini-historial { display: flex; gap: 4px; margin-top: 14px; }
+.mini-dia {
+  flex: 1; height: 8px;
+  border-radius: 3px;
+  background: var(--gris-200);
+}
+.mini-dia.si { background: var(--verde); }
+.mini-dia.no { background: var(--rojo); opacity: 0.4; }
+.mini-dia.futuro { background: var(--gris-100); }
+
+/* Estado vacío */
+.estado-vacio {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 64px 32px;
+  text-align: center;
+  color: var(--gris-500);
+}
+.estado-vacio svg { margin-bottom: 24px; opacity: 0.5; }
+.estado-vacio h3 { font-size: 1.1rem; font-weight: 600; color: var(--gris-700); margin-bottom: 8px; }
+.estado-vacio p { font-size: 0.88rem; margin-bottom: 24px; }
+
+/* =============================================
+   MODALES
+============================================= */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(10,36,99,0.45);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s;
+}
+.modal-overlay.abierto { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--blanco);
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+  width: 100%; max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: translateY(20px) scale(0.97);
+  transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+}
+.modal-overlay.abierto .modal { transform: translateY(0) scale(1); }
+.modal-header {
+  padding: 24px 28px 0;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px;
+}
+.modal-titulo { font-size: 1.2rem; font-weight: 700; color: var(--azul-oscuro); }
+.modal-cerrar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--gris-100);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; color: var(--gris-500);
+  transition: all var(--transition);
+}
+.modal-cerrar:hover { background: var(--gris-200); color: var(--gris-900); }
+.modal-body { padding: 0 28px 28px; }
+
+/* FORMULARIOS */
+.form-grupo { margin-bottom: 18px; }
+.form-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--gris-700); margin-bottom: 7px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--gris-200);
+  border-radius: 9px;
+  font-size: 0.9rem;
+  color: var(--gris-900);
+  background: var(--blanco);
+  outline: none;
+  transition: border-color var(--transition);
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--azul-claro);
+  box-shadow: 0 0 0 3px rgba(61,165,217,0.12);
+}
+.form-textarea { resize: vertical; min-height: 100px; }
+
+/* Selector de emojis */
+.emoji-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+}
+.emoji-opcion {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: var(--gris-100);
+  font-size: 1.3rem;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.emoji-opcion:hover { background: var(--azul-suave); }
+.emoji-opcion.seleccionado { border-color: var(--azul-principal); background: var(--azul-suave); }
+
+/* Días de semana */
+.dias-semana { display: flex; gap: 6px; flex-wrap: wrap; }
+.dia-check {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--gris-100);
+  border: 2px solid var(--gris-200);
+  font-size: 0.75rem; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  color: var(--gris-600);
+}
+.dia-check.activo { background: var(--azul-principal); border-color: var(--azul-principal); color: #fff; }
+
+/* =============================================
+   PROGRESO Y ESTADÍSTICAS
+============================================= */
+.tabla-progreso { width: 100%; border-collapse: collapse; }
+.tabla-progreso th {
+  text-align: left; padding: 10px 14px;
+  font-size: 0.78rem; font-weight: 600;
+  color: var(--gris-500); text-transform: uppercase;
+  border-bottom: 1px solid var(--gris-200);
+}
+.tabla-progreso td { padding: 13px 14px; border-bottom: 1px solid var(--gris-100); font-size: 0.88rem; }
+.tabla-progreso tr:last-child td { border-bottom: none; }
+.tabla-progreso tr:hover td { background: var(--gris-100); }
+
+.progreso-bar { height: 8px; background: var(--gris-200); border-radius: 4px; overflow: hidden; min-width: 80px; }
+.progreso-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+/* =============================================
+   DIARIO
+============================================= */
+.diario-editor { margin-bottom: 24px; }
+.diario-meta { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.diario-fecha { font-size: 0.82rem; font-weight: 600; color: var(--azul-principal); }
+
+.notas-lista { display: flex; flex-direction: column; gap: 12px; }
+.nota-card {
+  background: var(--blanco);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--azul-claro);
+}
+.nota-card.etiqueta-reflexion { border-color: var(--morado); }
+.nota-card.etiqueta-logro { border-color: var(--verde); }
+.nota-card.etiqueta-obstaculo { border-color: var(--rojo); }
+.nota-card.etiqueta-aprendizaje { border-color: var(--amarillo); }
+.nota-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.nota-fecha { font-size: 0.78rem; color: var(--gris-500); }
+.nota-contenido { font-size: 0.9rem; color: var(--gris-700); line-height: 1.6; white-space: pre-wrap; }
+.nota-etiqueta-badge {
+  padding: 2px 10px; border-radius: 20px;
+  font-size: 0.7rem; font-weight: 600;
+}
+.nota-acciones { display: flex; gap: 6px; margin-top: 10px; }
+
+.buscador-notas {
+  position: relative; margin-bottom: 16px;
+}
+.buscador-notas input {
+  width: 100%; padding: 10px 14px 10px 38px;
+  border: 1.5px solid var(--gris-200);
+  border-radius: 9px; outline: none;
+  transition: border-color var(--transition);
+  font-size: 0.9rem;
+}
+.buscador-notas input:focus { border-color: var(--azul-claro); }
+.buscador-notas::before {
+  content: '🔍'; position: absolute; left: 12px; top: 50%;
+  transform: translateY(-50%); font-size: 0.9rem; pointer-events: none;
+}
+
+/* =============================================
+   RECURSOS (HÁBITOS ATÓMICOS)
+============================================= */
+.recurso-section { margin-bottom: 32px; }
+.recurso-titulo { font-size: 1.05rem; font-weight: 700; color: var(--azul-oscuro); margin-bottom: 16px; }
+
+/* Infografía 4 pasos */
+.pasos-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.paso-card {
+  background: var(--blanco);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: all var(--transition);
+  cursor: pointer;
+  border-top: 4px solid var(--azul-claro);
+}
+.paso-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.paso-numero {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--azul-principal);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.9rem;
+  margin: 0 auto 10px;
+}
+.paso-nombre { font-weight: 700; font-size: 0.9rem; color: var(--azul-oscuro); margin-bottom: 6px; }
+.paso-desc { font-size: 0.78rem; color: var(--gris-500); line-height: 1.5; }
+.paso-detalle {
+  display: none;
+  font-size: 0.82rem;
+  color: var(--gris-700);
+  margin-top: 10px;
+  text-align: left;
+  line-height: 1.6;
+  background: var(--azul-suave);
+  border-radius: 8px;
+  padding: 12px;
+}
+.paso-card.expandido .paso-detalle { display: block; }
+
+/* Leyes */
+.leyes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ley-card {
+  background: var(--blanco);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.ley-numero {
+  min-width: 38px; height: 38px;
+  border-radius: 10px;
+  background: var(--azul-suave);
+  color: var(--azul-principal);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1rem;
+}
+.ley-nombre { font-weight: 700; font-size: 0.9rem; color: var(--azul-oscuro); margin-bottom: 4px; }
+.ley-desc { font-size: 0.8rem; color: var(--gris-500); line-height: 1.5; }
+
+/* Citas del libro */
+.citas-lista { display: flex; flex-direction: column; gap: 12px; }
+.cita-card {
+  background: linear-gradient(135deg, var(--azul-suave), #fff);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  border-left: 4px solid var(--azul-claro);
+  font-style: italic;
+  color: var(--gris-700);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  position: relative;
+}
+.cita-autor { font-style: normal; font-size: 0.75rem; font-weight: 600; color: var(--azul-principal); margin-top: 8px; }
+
+/* Enlace PDF */
+.btn-pdf {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-principal));
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 14px 24px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all var(--transition);
+  box-shadow: var(--shadow);
+}
+.btn-pdf:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+/* Diseño de entorno */
+.entorno-form { }
+.entorno-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.entorno-num {
+  min-width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--azul-principal);
+  color: #fff; font-size: 0.75rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 10px;
+}
+
+/* =============================================
+   FRASES DEL DÍA
+============================================= */
+.frase-grande {
+  background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-principal) 60%, var(--azul-claro));
+  border-radius: 20px;
+  padding: 48px 40px;
+  text-align: center;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+}
+.frase-grande::before {
+  content: '❝';
+  position: absolute; top: 20px; left: 28px;
+  font-size: 80px; color: rgba(255,255,255,0.08);
+  line-height: 1; font-family: serif;
+}
+.frase-grande-texto {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.8rem;
+  color: #fff;
+  line-height: 1.4;
+  margin-bottom: 16px;
+  position: relative;
+}
+.frase-grande-sub { color: rgba(255,255,255,0.6); font-size: 0.88rem; position: relative; }
+.frase-acciones { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+
+.categorias-frases { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.cat-btn {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--gris-100);
+  color: var(--gris-700);
+  border: 2px solid transparent;
+  transition: all var(--transition);
+}
+.cat-btn:hover { background: var(--azul-suave); color: var(--azul-principal); }
+.cat-btn.activo { background: var(--azul-principal); color: #fff; border-color: var(--azul-principal); }
+
+.frases-grid-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.frase-mini-card {
+  background: var(--blanco);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  font-size: 0.85rem;
+  color: var(--gris-700);
+  line-height: 1.5;
+  position: relative;
+}
+.frase-mini-card .btn-fav {
+  position: absolute; top: 10px; right: 10px;
+  font-size: 1rem; color: var(--gris-300);
+  transition: color var(--transition);
+}
+.frase-mini-card .btn-fav.fav { color: var(--amarillo); }
+.frase-mini-card .btn-fav:hover { color: var(--amarillo); }
+
+/* =============================================
+   CONFIGURACIÓN
+============================================= */
+.config-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--gris-200);
+}
+.config-item:last-child { border-bottom: none; }
+.config-label { font-weight: 600; font-size: 0.9rem; color: var(--gris-900); }
+.config-desc { font-size: 0.78rem; color: var(--gris-500); margin-top: 2px; }
+.btn-peligro {
+  background: #FEE2E2; color: var(--rojo);
+  border-radius: 8px; padding: 8px 16px;
+  font-size: 0.85rem; font-weight: 600;
+  transition: all var(--transition);
+}
+.btn-peligro:hover { background: var(--rojo); color: #fff; }
+
+/* =============================================
+   TOAST NOTIFICATIONS
+============================================= */
+.toast-container {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  z-index: 9998;
+  display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: var(--gris-900);
+  color: #fff;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; gap: 10px;
+  animation: slideIn 0.3s ease;
+  max-width: 320px;
+  pointer-events: all;
+}
+@keyframes slideIn {
+  from { transform: translateX(40px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.toast.saliendo { animation: slideOut 0.3s ease forwards; }
+@keyframes slideOut {
+  to { transform: translateX(40px); opacity: 0; }
+}
+.toast.exito { background: #166534; }
+.toast.error { background: #991B1B; }
+.toast.info { background: var(--azul-oscuro); }
+
+/* =============================================
+   CANVAS CONFETTI & CELEBRATION
+============================================= */
+#canvas-confetti {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 9997;
+  display: none;
+}
+
+/* =============================================
+   TOOLTIPS
+============================================= */
+[data-tooltip] { position: relative; }
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%; transform: translateX(-50%);
+  background: var(--gris-900); color: #fff;
+  padding: 5px 10px; border-radius: 6px;
+  font-size: 0.72rem; white-space: nowrap;
+  pointer-events: none;
+  opacity: 0; transition: opacity 0.2s;
+  z-index: 100;
+}
+[data-tooltip]:hover::after { opacity: 1; }
+
+/* =============================================
+   RESPONSIVE
+============================================= */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    z-index: 200;
+  }
+  .sidebar.abierto { transform: translateX(0); }
+  .contenido { margin-left: 0; }
+  .btn-menu-movil { display: flex; align-items: center; }
+  .seccion { padding: 20px 16px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .pasos-grid { grid-template-columns: 1fr 1fr; }
+  .leyes-grid { grid-template-columns: 1fr; }
+  .frases-grid-mini { grid-template-columns: 1fr; }
+  .frase-grande-texto { font-size: 1.3rem; }
+  .topbar { padding: 0 16px; }
+  .habitos-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .pasos-grid { grid-template-columns: 1fr; }
+  .frase-grande { padding: 28px 20px; }
+}
+
+/* =============================================
+   OVERLAY MÓVIL
+============================================= */
+.sidebar-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 199;
+}
+.sidebar-overlay.abierto { display: block; }
+
+/* Sección canvas línea progreso */
+canvas { display: block; max-width: 100%; }
+
+/* Scroll personalizado */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--gris-300); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gris-500); }
+
+/* Separador */
+.sep { height: 1px; background: var(--gris-200); margin: 20px 0; }
+
+/* Sugerencias de hábitos */
+.sugerencias-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.sugerencia-item {
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: var(--gris-100);
+  border: 2px solid transparent;
+  cursor: pointer;
+  font-size: 0.83rem;
+  color: var(--gris-700);
+  transition: all var(--transition);
+  display: flex; align-items: center; gap: 8px;
+}
+.sugerencia-item:hover { border-color: var(--azul-claro); background: var(--azul-suave); color: var(--azul-principal); }
+
+/* Indicador porcentaje */
+.pct-badge {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 6px;
+  font-size: 0.75rem; font-weight: 700;
+}
+.pct-alto { background: #DCFCE7; color: #15803D; }
+.pct-medio { background: #FEF3C7; color: #92400E; }
+.pct-bajo { background: #FEE2E2; color: #991B1B; }
+
+/* Stats diario */
+.diario-stats { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+.diario-stat { background: var(--blanco); border-radius: 10px; padding: 14px 20px; box-shadow: var(--shadow); }
+.diario-stat-num { font-size: 1.5rem; font-weight: 700; color: var(--azul-principal); }
+.diario-stat-label { font-size: 0.75rem; color: var(--gris-500); }
+</style>
+</head>
+<body>
+
+<!-- ===== CANVAS CONFETTI ===== -->
+<canvas id="canvas-confetti"></canvas>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===== PANTALLA DE BIENVENIDA ===== -->
+<div id="pantalla-bienvenida">
+  <div class="bienvenida-card">
+    <div class="bienvenida-logo">⚛ Hábitos Atómicos</div>
+    <div class="bienvenida-subtitulo">Tu plataforma personal de crecimiento</div>
+
+    <input type="text" id="input-nombre" class="bienvenida-input" placeholder="¿Cómo te llamas?" maxlength="40" autocomplete="off">
+    <button class="bienvenida-btn" onclick="entrarConNombre()">Comenzar mi viaje →</button>
+
+    <div id="bloque-perfiles" style="display:none">
+      <div class="bienvenida-divider">— o elige tu perfil —</div>
+      <div class="perfiles-lista" id="lista-perfiles"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP PRINCIPAL ===== -->
+<div id="app">
+  <!-- Overlay móvil -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="cerrarSidebar()"></div>
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-titulo">⚛ Hábitos<br>Atómicos</div>
+      <div class="sidebar-logo-sub">James Clear · Tu progreso</div>
+    </div>
+
+    <ul class="nav-lista" style="list-style:none">
+      <li class="nav-item activo" onclick="irA('dashboard')" data-seccion="dashboard">
+        <span class="nav-icono">🏠</span> Dashboard
+      </li>
+      <li class="nav-item" onclick="irA('habitos')" data-seccion="habitos">
+        <span class="nav-icono">✅</span> Mis Hábitos
+      </li>
+      <li class="nav-item" onclick="irA('progreso')" data-seccion="progreso">
+        <span class="nav-icono">📊</span> Progreso
+      </li>
+      <li class="nav-item" onclick="irA('diario')" data-seccion="diario">
+        <span class="nav-icono">📝</span> Diario
+      </li>
+      <li class="nav-item" onclick="irA('recursos')" data-seccion="recursos">
+        <span class="nav-icono">📚</span> Recursos
+      </li>
+      <li class="nav-item" onclick="irA('frases')" data-seccion="frases">
+        <span class="nav-icono">💡</span> Frases
+      </li>
+      <li class="nav-item" onclick="irA('config')" data-seccion="config">
+        <span class="nav-icono">⚙️</span> Configuración
+      </li>
+    </ul>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-usuario" onclick="cambiarPerfil()">
+        <div class="usuario-avatar" id="sidebar-avatar"></div>
+        <div>
+          <div class="usuario-nombre" id="sidebar-nombre"></div>
+          <div class="usuario-rol">Cambiar perfil</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Contenido principal -->
+  <main class="contenido">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:14px">
+        <button class="btn-menu-movil" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+        <span class="topbar-titulo" id="topbar-titulo">Dashboard</span>
+      </div>
+      <div class="topbar-acciones">
+        <div class="topbar-avatar" id="topbar-avatar" onclick="cambiarPerfil()"></div>
+        <button class="btn-cambiar-perfil" onclick="cambiarPerfil()">Cambiar perfil</button>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <section class="seccion activa" id="sec-dashboard">
+      <div class="frase-dia" id="frase-dia-banner">
+        <div class="frase-dia-texto" id="frase-dia-texto"></div>
+        <div class="frase-dia-autor" id="frase-dia-autor"></div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:20px" id="stats-cards"></div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-titulo">📅 Cumplimiento semanal</div>
+          <div id="grafica-semanal"></div>
+        </div>
+        <div class="card">
+          <div class="card-titulo">🗓 Calendario del mes</div>
+          <div id="calendario-mini"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-titulo">🏆 Tus mejores hábitos</div>
+        <div class="top-habitos" id="top-habitos"></div>
+      </div>
+    </section>
+
+    <!-- ===== MIS HÁBITOS ===== -->
+    <section class="seccion" id="sec-habitos">
+      <div class="habitos-header">
+        <div>
+          <div class="seccion-titulo">Mis Hábitos</div>
+          <div class="seccion-subtitulo">Construye tu sistema, un hábito a la vez</div>
+        </div>
+        <button class="btn-primario" onclick="abrirModalHabito()" data-tooltip="Crear nuevo hábito">
+          + Nuevo hábito
+        </button>
+      </div>
+      <div class="habitos-grid" id="habitos-grid"></div>
+    </section>
+
+    <!-- ===== PROGRESO ===== -->
+    <section class="seccion" id="sec-progreso">
+      <div class="seccion-titulo">Progreso & Estadísticas</div>
+      <div class="seccion-subtitulo">Visualiza tu evolución a lo largo del tiempo</div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-titulo">📈 Cumplimiento diario — Último mes</div>
+        <canvas id="canvas-progreso" height="120"></canvas>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div class="card-titulo" style="margin-bottom:0">📋 Estadísticas por hábito</div>
+          <button class="btn-secundario" onclick="exportarResumen()" style="font-size:0.8rem;padding:7px 14px">📤 Exportar</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tabla-progreso" id="tabla-progreso">
+            <thead>
+              <tr>
+                <th>Hábito</th>
+                <th>Esta semana</th>
+                <th>Este mes</th>
+                <th>Racha actual</th>
+                <th>Racha récord</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-progreso"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-titulo">🎯 Días perfectos</div>
+        <div id="dias-perfectos"></div>
+      </div>
+    </section>
+
+    <!-- ===== DIARIO ===== -->
+    <section class="seccion" id="sec-diario">
+      <div class="seccion-titulo">Mi Diario</div>
+      <div class="seccion-subtitulo">Reflexiona, aprende y celebra tus avances</div>
+
+      <div class="diario-stats" id="diario-stats"></div>
+
+      <div class="card diario-editor" style="margin-bottom:20px">
+        <div class="diario-meta">
+          <span class="diario-fecha" id="diario-fecha-hoy"></span>
+          <select class="form-select" id="diario-etiqueta" style="width:auto;padding:6px 12px">
+            <option value="reflexion">💭 Reflexión</option>
+            <option value="logro">🏆 Logro</option>
+            <option value="obstaculo">⚠️ Obstáculo</option>
+            <option value="aprendizaje">📖 Aprendizaje</option>
+          </select>
+        </div>
+        <textarea class="form-textarea" id="diario-textarea" placeholder="¿Cómo fue tu día? ¿Qué aprendiste? ¿Qué obstáculos encontraste?" style="min-height:130px;margin-bottom:12px"></textarea>
+        <button class="btn-primario" onclick="guardarNota()">Guardar nota 💾</button>
+      </div>
+
+      <div class="buscador-notas">
+        <input type="text" id="buscar-notas" placeholder="Buscar en mis notas..." oninput="filtrarNotas()" autocomplete="off">
+      </div>
+
+      <div class="notas-lista" id="notas-lista"></div>
+    </section>
+
+    <!-- ===== RECURSOS ===== -->
+    <section class="seccion" id="sec-recursos">
+      <div class="seccion-titulo">Hábitos Atómicos</div>
+      <div class="seccion-subtitulo">El libro que cambiará tu manera de construir hábitos</div>
+
+      <!-- PDF -->
+      <div class="card" style="margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+        <div>
+          <div style="font-weight:700;font-size:1rem;color:var(--azul-oscuro);margin-bottom:4px">📖 Accede al libro completo</div>
+          <div style="font-size:0.82rem;color:var(--gris-500)">Descarga gratuita en PDF — James Clear</div>
+        </div>
+        <a class="btn-pdf" href="https://ingenioempresa.com/wp-content/uploads/2022/01/Habitos-Atomicos-James-Clear.pdf" target="_blank" rel="noopener">
+          📥 Descargar PDF gratuito
+        </a>
+      </div>
+
+      <!-- 4 pasos -->
+      <div class="recurso-section">
+        <div class="recurso-titulo">🔄 El ciclo del hábito — Los 4 pasos</div>
+        <div class="pasos-grid" id="pasos-habito"></div>
+      </div>
+
+      <!-- 4 leyes -->
+      <div class="recurso-section">
+        <div class="recurso-titulo">⚖️ Las 4 Leyes del Cambio de Comportamiento</div>
+        <div class="leyes-grid" id="leyes-cambio"></div>
+      </div>
+
+      <!-- Citas -->
+      <div class="recurso-section">
+        <div class="recurso-titulo">💬 Citas del libro</div>
+        <div class="citas-lista" id="citas-libro"></div>
+      </div>
+
+      <!-- Diseño de entorno -->
+      <div class="recurso-section">
+        <div class="card">
+          <div class="recurso-titulo">🏠 Diseña tu entorno</div>
+          <p style="font-size:0.85rem;color:var(--gris-500);margin-bottom:16px">
+            James Clear enseña que el entorno es el motor invisible del comportamiento. Escribe qué cambiarás en tu entorno para facilitar tus hábitos:
+          </p>
+          <div id="entorno-items"></div>
+          <button class="btn-secundario" onclick="guardarEntorno()" style="margin-top:14px">Guardar mi diseño de entorno 💾</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FRASES ===== -->
+    <section class="seccion" id="sec-frases">
+      <div class="seccion-titulo">Frases del Día</div>
+      <div class="seccion-subtitulo">Inspírate con palabras que mueven montañas</div>
+
+      <div class="frase-grande" id="frase-grande-container">
+        <div class="frase-grande-texto" id="frase-grande-texto"></div>
+        <div class="frase-grande-sub" id="frase-grande-sub"></div>
+        <div class="frase-acciones">
+          <button class="btn-primario" onclick="siguienteFrase()" style="background:rgba(255,255,255,0.2)">Ver otra frase 🔀</button>
+          <button class="btn-primario" id="btn-fav-grande" onclick="toggleFavGrande()" style="background:rgba(255,255,255,0.2)">⭐ Favorita</button>
+        </div>
+      </div>
+
+      <div class="categorias-frases" id="categorias-frases">
+        <button class="cat-btn activo" onclick="filtrarCat('todas',this)">Todas</button>
+        <button class="cat-btn" onclick="filtrarCat('disciplina',this)">💪 Disciplina</button>
+        <button class="cat-btn" onclick="filtrarCat('constancia',this)">🔥 Constancia</button>
+        <button class="cat-btn" onclick="filtrarCat('crecimiento',this)">🌱 Crecimiento</button>
+        <button class="cat-btn" onclick="filtrarCat('identidad',this)">🪞 Identidad</button>
+        <button class="cat-btn" onclick="filtrarCat('favoritas',this)">⭐ Favoritas</button>
+      </div>
+
+      <div class="frases-grid-mini" id="frases-grid-mini"></div>
+    </section>
+
+    <!-- ===== CONFIGURACIÓN ===== -->
+    <section class="seccion" id="sec-config">
+      <div class="seccion-titulo">Configuración</div>
+      <div class="seccion-subtitulo">Gestiona tu perfil y datos</div>
+
+      <div class="card">
+        <div class="config-item">
+          <div>
+            <div class="config-label">👤 Nombre del perfil</div>
+            <div class="config-desc" id="config-nombre-actual"></div>
+          </div>
+          <button class="btn-secundario" onclick="editarNombre()">Editar</button>
+        </div>
+        <div class="config-item">
+          <div>
+            <div class="config-label">📤 Exportar mis datos</div>
+            <div class="config-desc">Descarga un resumen de texto con tu progreso</div>
+          </div>
+          <button class="btn-secundario" onclick="exportarResumen()">Exportar</button>
+        </div>
+        <div class="config-item">
+          <div>
+            <div class="config-label">🗑 Borrar todos mis datos</div>
+            <div class="config-desc">Esta acción no se puede deshacer</div>
+          </div>
+          <button class="btn-peligro" onclick="borrarDatos()">Borrar todo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== MODAL HÁBITO ===== -->
+<div class="modal-overlay" id="modal-habito">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-titulo" id="modal-habito-titulo">Nuevo Hábito</div>
+      <button class="modal-cerrar" onclick="cerrarModal('modal-habito')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grupo">
+        <label class="form-label">Nombre del hábito *</label>
+        <input type="text" class="form-input" id="h-nombre" placeholder="ej. Meditar 10 minutos" maxlength="60">
+      </div>
+      <div class="form-grupo">
+        <label class="form-label">Descripción (opcional)</label>
+        <input type="text" class="form-input" id="h-desc" placeholder="ej. Usando la app Headspace" maxlength="120">
+      </div>
+      <div class="form-grupo">
+        <label class="form-label">Categoría</label>
+        <select class="form-select" id="h-categoria">
+          <option value="salud">💚 Salud</option>
+          <option value="mente">🧠 Mente</option>
+          <option value="relaciones">❤️ Relaciones</option>
+          <option value="trabajo">💼 Trabajo</option>
+          <option value="finanzas">💰 Finanzas</option>
+          <option value="espiritual">🌟 Espiritual</option>
+        </select>
+      </div>
+      <div class="form-grupo">
+        <label class="form-label">Hora sugerida</label>
+        <select class="form-select" id="h-hora">
+          <option value="manana">🌅 Mañana</option>
+          <option value="tarde">☀️ Tarde</option>
+          <option value="noche">🌙 Noche</option>
+          <option value="cualquier">🕐 Cualquier momento</option>
+        </select>
+      </div>
+      <div class="form-grupo">
+        <label class="form-label">Frecuencia</label>
+        <select class="form-select" id="h-frecuencia" onchange="toggleDiasSemana()">
+          <option value="diario">Todos los días</option>
+          <option value="semanal">Días específicos</option>
+        </select>
+      </div>
+      <div class="form-grupo" id="dias-semana-grupo" style="display:none">
+        <label class="form-label">Días de la semana</label>
+        <div class="dias-semana" id="dias-semana-checks">
+          <div class="dia-check" data-dia="1" onclick="toggleDia(this)">L</div>
+          <div class="dia-check" data-dia="2" onclick="toggleDia(this)">M</div>
+          <div class="dia-check" data-dia="3" onclick="toggleDia(this)">X</div>
+          <div class="dia-check" data-dia="4" onclick="toggleDia(this)">J</div>
+          <div class="dia-check" data-dia="5" onclick="toggleDia(this)">V</div>
+          <div class="dia-check" data-dia="6" onclick="toggleDia(this)">S</div>
+          <div class="dia-check" data-dia="0" onclick="toggleDia(this)">D</div>
+        </div>
+      </div>
+      <div class="form-grupo">
+        <label class="form-label">Ícono</label>
+        <div class="emoji-grid" id="emoji-grid"></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:8px">
+        <button class="btn-primario" style="flex:1" onclick="guardarHabito()">Guardar hábito ✓</button>
+        <button class="btn-secundario" onclick="cerrarModal('modal-habito')">Cancelar</button>
+      </div>
+      <!-- Sugerencias -->
+      <div id="sugerencias-container" style="display:none">
+        <div class="sep"></div>
+        <div style="font-size:0.82rem;font-weight:600;color:var(--gris-700);margin-bottom:8px">💡 Hábitos sugeridos — haz clic para cargar:</div>
+        <div class="sugerencias-grid" id="sugerencias-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL CONFIRMACIÓN ===== -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <div class="modal-titulo" id="confirm-titulo">¿Confirmar acción?</div>
+      <button class="modal-cerrar" onclick="cerrarModal('modal-confirm')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-mensaje" style="margin-bottom:20px;color:var(--gris-700);font-size:0.9rem"></p>
+      <div style="display:flex;gap:12px">
+        <button class="btn-peligro" style="flex:1" id="confirm-btn-ok" onclick="confirmarAccion()">Confirmar</button>
+        <button class="btn-secundario" style="flex:1" onclick="cerrarModal('modal-confirm')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =============================================
+   DATOS HARDCODEADOS
+============================================= */
+
+// 30 frases motivadoras en español
+const FRASES = [
+  { texto: "No tienes que ser extraordinario para empezar, pero tienes que empezar para ser extraordinario.", autor: "James Clear", cat: "crecimiento" },
+  { texto: "Las acciones que tomas son votos por el tipo de persona que deseas convertirte.", autor: "James Clear", cat: "identidad" },
+  { texto: "Cada acción que realizas es un voto para el tipo de persona que quieres ser.", autor: "James Clear", cat: "identidad" },
+  { texto: "La disciplina es elegir entre lo que quieres ahora y lo que quieres más.", autor: "Abraham Lincoln", cat: "disciplina" },
+  { texto: "El éxito es la suma de pequeños esfuerzos repetidos día a día.", autor: "Robert Collier", cat: "constancia" },
+  { texto: "No son tus condiciones, sino tus decisiones las que determinan tu destino.", autor: "Tony Robbins", cat: "crecimiento" },
+  { texto: "La motivación te pone en marcha. El hábito te mantiene en movimiento.", autor: "Jim Ryun", cat: "constancia" },
+  { texto: "Un hábito no es una línea de meta que cruzas, es un estilo de vida que adoptas.", autor: "James Clear", cat: "identidad" },
+  { texto: "Sé el tipo de persona que logra el tipo de cosas que quieres lograr.", autor: "James Clear", cat: "identidad" },
+  { texto: "La consistencia es lo que transforma lo ordinario en extraordinario.", autor: "Chad Johnson", cat: "constancia" },
+  { texto: "El carácter no se crea en una crisis, se revela en ella.", autor: "Freeman", cat: "disciplina" },
+  { texto: "Lo que obtienes al alcanzar tus metas no es tan importante como en quién te conviertes.", autor: "Henry David Thoreau", cat: "crecimiento" },
+  { texto: "No busques ser mejor que los demás, busca ser mejor que quien eras ayer.", autor: "Proverbio japonés", cat: "crecimiento" },
+  { texto: "El mayor logro es la constancia: hacer lo que se debe aunque nadie lo vea.", autor: "Anónimo", cat: "disciplina" },
+  { texto: "Un 1% de mejora cada día durante un año resulta en ser 37 veces mejor.", autor: "James Clear", cat: "crecimiento" },
+  { texto: "Los perdedores tienen objetivos. Los ganadores tienen sistemas.", autor: "Scott Adams", cat: "disciplina" },
+  { texto: "El secreto de avanzar es comenzar. El secreto de comenzar es dividir tus tareas complejas en pequeñas manejables.", autor: "Mark Twain", cat: "constancia" },
+  { texto: "Primero olvida la inspiración. El hábito es más confiable.", autor: "Octavia Butler", cat: "constancia" },
+  { texto: "Cuando no puedes motivarte, confía en tus hábitos. Los hábitos hacen el trabajo cuando la motivación no aparece.", autor: "James Clear", cat: "constancia" },
+  { texto: "La forma más efectiva de cambiar tus hábitos es centrarte en quién deseas ser, no en lo que deseas lograr.", autor: "James Clear", cat: "identidad" },
+  { texto: "Toda acción es un voto para la persona que quieres ser.", autor: "James Clear", cat: "identidad" },
+  { texto: "Los pequeños cambios parecen no hacer diferencia alguna hasta que cruzan un umbral crítico.", autor: "James Clear", cat: "crecimiento" },
+  { texto: "La perseverancia no es una carrera larga; son muchas carreras cortas, una tras otra.", autor: "Walter Elliot", cat: "constancia" },
+  { texto: "El dolor de la disciplina es mucho menor que el dolor del arrepentimiento.", autor: "Jim Rohn", cat: "disciplina" },
+  { texto: "El talento es algo que se construye, no algo que se posee.", autor: "James Clear", cat: "crecimiento" },
+  { texto: "No necesitas ser intenso, necesitas ser consistente.", autor: "James Clear", cat: "constancia" },
+  { texto: "El hombre que mueve montañas comienza moviendo piedras pequeñas.", autor: "Confucio", cat: "constancia" },
+  { texto: "Cuida tus pensamientos porque se convierten en palabras. Cuida tus palabras porque se convierten en hábitos.", autor: "Lao Tzu", cat: "identidad" },
+  { texto: "El éxito no es un destino, es el resultado de tus hábitos diarios.", autor: "James Clear", cat: "disciplina" },
+  { texto: "Cada día que elegiste crecer un poco, te alejaste un poco más de la persona que eras.", autor: "Anónimo", cat: "crecimiento" }
+];
+
+// 10 citas del libro
+const CITAS_LIBRO = [
+  "Los hábitos son los eslabones compuestos del comportamiento que generan retornos exponenciales.",
+  "No se trata de alcanzar un objetivo específico, sino de crear un sistema que funcione sin importar el resultado.",
+  "El verdadero cambio de comportamiento es un cambio de identidad. El objetivo no es leer un libro sino convertirse en un lector.",
+  "La forma más efectiva de cambiar tus hábitos es centrarse en quién deseas ser, no en lo que quieres lograr.",
+  "Los pequeños hábitos hacen una gran diferencia. Pero solo si eres fiel a ellos en el tiempo.",
+  "El entorno es el motor invisible del comportamiento. Diseña tu entorno para que los buenos hábitos sean más fáciles.",
+  "Nunca pierdas dos veces. Si pierdes un hábito un día, la clave es nunca perderte dos días consecutivos.",
+  "La primera ley del cambio de comportamiento es hacerlo obvio. Las señales visuales son los catalizadores más poderosos.",
+  "El refuerzo positivo necesita ocurrir en el momento de realizar el comportamiento, no después.",
+  "Eres simplemente el resultado de tus hábitos. Cambia tus hábitos y cambiarás tu vida."
+];
+
+// 4 pasos del ciclo del hábito
+const PASOS_HABITO = [
+  {
+    nombre: "Señal", emoji: "👁", color: "#3DA5D9",
+    desc: "El disparador que inicia el comportamiento.",
+    detalle: "La señal le dice a tu cerebro que inicie un comportamiento. Es un fragmento de información que predice una recompensa. Las señales más comunes son: tiempo, lugar, estado emocional, otras personas, o una acción anterior."
+  },
+  {
+    nombre: "Anhelo", emoji: "🔥", color: "#F97316",
+    desc: "La motivación o deseo detrás del hábito.",
+    detalle: "Los anhelares son la fuerza motivacional detrás de cada hábito. Sin cierto nivel de motivación o deseo, no tenemos razón para actuar. Lo que anhelas no es el hábito en sí mismo, sino el cambio de estado que ofrece."
+  },
+  {
+    nombre: "Respuesta", emoji: "⚡", color: "#8B5CF6",
+    desc: "El hábito que realizas en pensamiento o acción.",
+    detalle: "La respuesta es el hábito que realizas. Puede ser un pensamiento o una acción. Si una acción particular requiere más esfuerzo físico o mental del que estás dispuesto a invertir, no la harás."
+  },
+  {
+    nombre: "Recompensa", emoji: "🏆", color: "#22C55E",
+    desc: "El beneficio que obtienes al completar el hábito.",
+    detalle: "Las recompensas son el objetivo final de cada hábito. La señal se trata de notar la recompensa. El anhelo se trata de querer la recompensa. La respuesta se trata de obtener la recompensa. Buscamos recompensas porque sirven a dos propósitos: nos satisfacen y nos enseñan."
+  }
+];
+
+// 4 leyes del cambio de comportamiento
+const LEYES = [
+  { num: "1ª", nombre: "Hazlo obvio", desc: "Usa señales visibles y apila hábitos. Escribe tus intenciones de implementación: 'A las [HORA] en [LUGAR] voy a [COMPORTAMIENTO]'.", emoji: "👁" },
+  { num: "2ª", nombre: "Hazlo atractivo", desc: "Agrupa comportamientos que quieres hacer con comportamientos que necesitas hacer. Únete a culturas donde el comportamiento deseado es el comportamiento normal.", emoji: "✨" },
+  { num: "3ª", nombre: "Hazlo sencillo", desc: "Reduce la fricción. Practica la regla de los dos minutos. Optimiza el entorno para que las acciones deseadas sean más fáciles.", emoji: "🎯" },
+  { num: "4ª", nombre: "Hazlo satisfactorio", desc: "Usa el refuerzo inmediato. Nunca pierdas dos veces. Lleva un control de hábitos para hacer el progreso visible y satisfactorio.", emoji: "🏆" }
+];
+
+// 20 emojis seleccionables
+const EMOJIS = ['🏃','🧘','📚','💪','🥗','💧','😴','✍️','🎯','🎸','🌿','🏋️','🧠','❤️','💰','🌅','🙏','🎨','🤝','⭐'];
+
+// Hábitos sugeridos
+const HABITOS_SUGERIDOS = [
+  { nombre: "Meditar 10 minutos", emoji: "🧘", cat: "mente", hora: "manana", desc: "Práctica de mindfulness diaria" },
+  { nombre: "Beber 2L de agua", emoji: "💧", cat: "salud", hora: "cualquier", desc: "Hidratación óptima" },
+  { nombre: "Ejercicio 30 min", emoji: "🏃", cat: "salud", hora: "manana", desc: "Cardio o entrenamiento de fuerza" },
+  { nombre: "Leer 20 páginas", emoji: "📚", cat: "mente", hora: "noche", desc: "Crecimiento intelectual diario" },
+  { nombre: "Diario de gratitud", emoji: "✍️", cat: "espiritual", hora: "noche", desc: "3 cosas por las que estás agradecido" },
+  { nombre: "Revisar finanzas", emoji: "💰", cat: "finanzas", hora: "tarde", desc: "Control de gastos e ingresos" },
+  { nombre: "Llamar a un ser querido", emoji: "🤝", cat: "relaciones", hora: "tarde", desc: "Mantener relaciones importantes" },
+  { nombre: "Sin redes sociales 1h", emoji: "🎯", cat: "mente", hora: "manana", desc: "Enfoque sin distracciones" }
+];
+
+/* =============================================
+   ESTADO GLOBAL
+============================================= */
+let usuarioActual = null;
+let habitoEditandoId = null;
+let accionConfirmar = null;
+let categoriaFraseActual = 'todas';
+let indiceFraseActual = 0;
+let confettiAnimId = null;
+
+/* =============================================
+   UTILIDADES DE STORAGE
+============================================= */
+function key(nombre) { return `${usuarioActual}_${nombre}`; }
+
+function guardar(nombre, valor) {
+  try { localStorage.setItem(key(nombre), JSON.stringify(valor)); } catch(e) {}
+}
+
+function cargar(nombre, defecto = null) {
+  try {
+    const v = localStorage.getItem(key(nombre));
+    return v !== null ? JSON.parse(v) : defecto;
+  } catch(e) { return defecto; }
+}
+
+function getFechaHoy() {
+  return new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+}
+
+function formatearFecha(f) {
+  const d = new Date(f + 'T00:00:00');
+  return d.toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+function diffDias(f1, f2) {
+  return Math.round((new Date(f1) - new Date(f2)) / 86400000);
+}
+
+/* =============================================
+   SISTEMA DE USUARIOS
+============================================= */
+function obtenerPerfiles() {
+  try {
+    return JSON.parse(localStorage.getItem('__perfiles') || '[]');
+  } catch(e) { return []; }
+}
+
+function agregarPerfil(nombre) {
+  const perfiles = obtenerPerfiles();
+  if (!perfiles.includes(nombre)) {
+    perfiles.push(nombre);
+    localStorage.setItem('__perfiles', JSON.stringify(perfiles));
+  }
+}
+
+function iniciarBienvenida() {
+  const perfiles = obtenerPerfiles();
+  const bloquePerfiles = document.getElementById('bloque-perfiles');
+  const lista = document.getElementById('lista-perfiles');
+  lista.innerHTML = '';
+  if (perfiles.length > 0) {
+    bloquePerfiles.style.display = 'block';
+    perfiles.forEach(p => {
+      const el = document.createElement('div');
+      el.className = 'perfil-item';
+      el.innerHTML = `<div class="perfil-avatar">${iniciales(p)}</div><span>${p}</span>`;
+      el.onclick = () => entrarConPerfil(p);
+      lista.appendChild(el);
+    });
+  }
+  document.getElementById('input-nombre').addEventListener('keydown', e => {
+    if (e.key === 'Enter') entrarConNombre();
+  });
+}
+
+function entrarConNombre() {
+  const nombre = document.getElementById('input-nombre').value.trim();
+  if (!nombre) { toast('Por favor escribe tu nombre', 'error'); return; }
+  agregarPerfil(nombre);
+  entrarConPerfil(nombre);
+}
+
+function entrarConPerfil(nombre) {
+  usuarioActual = nombre;
+  mostrarApp();
+}
+
+function cambiarPerfil() {
+  usuarioActual = null;
+  document.getElementById('pantalla-bienvenida').classList.remove('oculto');
+  document.getElementById('input-nombre').value = '';
+  iniciarBienvenida();
+}
+
+function mostrarApp() {
+  document.getElementById('pantalla-bienvenida').classList.add('oculto');
+  // Avatar y nombre
+  const ini = iniciales(usuarioActual);
+  document.getElementById('sidebar-avatar').textContent = ini;
+  document.getElementById('topbar-avatar').textContent = ini;
+  document.getElementById('sidebar-nombre').textContent = usuarioActual;
+  document.getElementById('config-nombre-actual').textContent = `Perfil actual: ${usuarioActual}`;
+  // Renderizar secciones iniciales
+  renderDashboard();
+  renderHabitos();
+  renderFraseDia();
+  renderRecursos();
+}
+
+function iniciales(nombre) {
+  return nombre.split(' ').map(p => p[0]).slice(0,2).join('').toUpperCase();
+}
+
+/* =============================================
+   NAVEGACIÓN
+============================================= */
+const TITULOS = {
+  dashboard: 'Dashboard', habitos: 'Mis Hábitos',
+  progreso: 'Progreso', diario: 'Diario',
+  recursos: 'Recursos', frases: 'Frases del Día', config: 'Configuración'
+};
+
+function irA(seccion) {
+  document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('activo'));
+  const sec = document.getElementById(`sec-${seccion}`);
+  if (sec) sec.classList.add('activa');
+  document.querySelector(`[data-seccion="${seccion}"]`)?.classList.add('activo');
+  document.getElementById('topbar-titulo').textContent = TITULOS[seccion] || seccion;
+  cerrarSidebar();
+  // Lazy render
+  if (seccion === 'progreso') renderProgreso();
+  if (seccion === 'diario') renderDiario();
+  if (seccion === 'frases') renderFrases();
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.toggle('abierto');
+  ov.classList.toggle('abierto');
+}
+function cerrarSidebar() {
+  document.getElementById('sidebar').classList.remove('abierto');
+  document.getElementById('sidebarOverlay').classList.remove('abierto');
+}
+
+/* =============================================
+   GESTIÓN DE HÁBITOS
+============================================= */
+function getHabitos() { return cargar('habitos', []); }
+function setHabitos(h) { guardar('habitos', h); }
+
+function getRegistros() { return cargar('registros', {}); }
+function setRegistros(r) { guardar('registros', r); }
+
+function isCompletadoHoy(habitoId) {
+  const r = getRegistros();
+  const hoy = getFechaHoy();
+  return r[hoy] && r[hoy][habitoId] === true;
+}
+
+function marcarCompletado(habitoId) {
+  const r = getRegistros();
+  const hoy = getFechaHoy();
+  if (!r[hoy]) r[hoy] = {};
+  r[hoy][habitoId] = !r[hoy][habitoId];
+  setRegistros(r);
+  actualizarRacha(habitoId);
+  renderHabitos();
+  renderDashboard();
+  // Revisar si todos completados
+  verificarTodosCompletados();
+}
+
+function actualizarRacha(habitoId) {
+  // Se calcula dinámicamente en getRacha
+}
+
+function getRacha(habitoId) {
+  const r = getRegistros();
+  let racha = 0;
+  const hoy = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(hoy);
+    d.setDate(hoy.getDate() - i);
+    const f = d.toISOString().split('T')[0];
+    if (r[f] && r[f][habitoId]) racha++;
+    else if (i > 0) break; // rompe la racha
+  }
+  return racha;
+}
+
+function getRachaRecord(habitoId) {
+  const r = getRegistros();
+  const fechas = Object.keys(r).sort();
+  let max = 0, actual = 0, prev = null;
+  fechas.forEach(f => {
+    if (r[f][habitoId]) {
+      if (prev) {
+        const d = new Date(f), pd = new Date(prev);
+        if ((d - pd) === 86400000) actual++;
+        else actual = 1;
+      } else actual = 1;
+      max = Math.max(max, actual);
+      prev = f;
+    } else { actual = 0; prev = null; }
+  });
+  return max;
+}
+
+function getCumplimientoSemana(habitoId) {
+  const r = getRegistros();
+  let si = 0;
+  const hoy = new Date();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(hoy);
+    d.setDate(hoy.getDate() - i);
+    const f = d.toISOString().split('T')[0];
+    if (r[f] && r[f][habitoId]) si++;
+  }
+  return Math.round((si / 7) * 100);
+}
+
+function getCumplimientoMes(habitoId) {
+  const r = getRegistros();
+  let si = 0;
+  const hoy = new Date();
+  const dias = hoy.getDate();
+  for (let i = 0; i < dias; i++) {
+    const d = new Date(hoy);
+    d.setDate(hoy.getDate() - i);
+    const f = d.toISOString().split('T')[0];
+    if (r[f] && r[f][habitoId]) si++;
+  }
+  return Math.round((si / dias) * 100);
+}
+
+function getHistorial7(habitoId) {
+  const r = getRegistros();
+  const hoy = new Date();
+  return Array.from({length:7}, (_,i) => {
+    const d = new Date(hoy);
+    d.setDate(hoy.getDate() - (6 - i));
+    const f = d.toISOString().split('T')[0];
+    if (f > getFechaHoy()) return 'futuro';
+    return (r[f] && r[f][habitoId]) ? 'si' : 'no';
+  });
+}
+
+function verificarTodosCompletados() {
+  const habitos = getHabitos().filter(h => !h.archivado);
+  if (habitos.length === 0) return;
+  const todosHechos = habitos.every(h => isCompletadoHoy(h.id));
+  if (todosHechos) lanzarConfetti();
+}
+
+function abrirModalHabito(id = null) {
+  habitoEditandoId = id;
+  const titulo = document.getElementById('modal-habito-titulo');
+  const emojisContainer = document.getElementById('emoji-grid');
+
+  // Render emojis
+  emojisContainer.innerHTML = EMOJIS.map((e, i) =>
+    `<div class="emoji-opcion" data-emoji="${e}" onclick="seleccionarEmoji(this)">${e}</div>`
+  ).join('');
+
+  if (id) {
+    const habito = getHabitos().find(h => h.id === id);
+    titulo.textContent = 'Editar Hábito';
+    document.getElementById('h-nombre').value = habito.nombre;
+    document.getElementById('h-desc').value = habito.desc || '';
+    document.getElementById('h-categoria').value = habito.categoria;
+    document.getElementById('h-hora').value = habito.hora;
+    document.getElementById('h-frecuencia').value = habito.frecuencia;
+    // Emoji seleccionado
+    document.querySelectorAll('.emoji-opcion').forEach(el => {
+      if (el.dataset.emoji === habito.emoji) el.classList.add('seleccionado');
+    });
+    // Días
+    if (habito.frecuencia === 'semanal') {
+      document.getElementById('dias-semana-grupo').style.display = 'block';
+      document.querySelectorAll('.dia-check').forEach(el => {
+        if (habito.dias && habito.dias.includes(parseInt(el.dataset.dia))) el.classList.add('activo');
+        else el.classList.remove('activo');
+      });
+    }
+    document.getElementById('sugerencias-container').style.display = 'none';
+  } else {
+    titulo.textContent = 'Nuevo Hábito';
+    document.getElementById('h-nombre').value = '';
+    document.getElementById('h-desc').value = '';
+    document.getElementById('h-categoria').value = 'salud';
+    document.getElementById('h-hora').value = 'manana';
+    document.getElementById('h-frecuencia').value = 'diario';
+    document.getElementById('dias-semana-grupo').style.display = 'none';
+    document.querySelectorAll('.dia-check').forEach(el => el.classList.remove('activo'));
+    document.querySelectorAll('.emoji-opcion')[0]?.classList.add('seleccionado');
+    // Sugerencias
+    if (getHabitos().length === 0) {
+      const sg = document.getElementById('sugerencias-grid');
+      sg.innerHTML = HABITOS_SUGERIDOS.map((s,i) =>
+        `<div class="sugerencia-item" onclick="cargarSugerencia(${i})">${s.emoji} ${s.nombre}</div>`
+      ).join('');
+      document.getElementById('sugerencias-container').style.display = 'block';
+    } else {
+      document.getElementById('sugerencias-container').style.display = 'none';
+    }
+  }
+  abrirModal('modal-habito');
+}
+
+function cargarSugerencia(i) {
+  const s = HABITOS_SUGERIDOS[i];
+  document.getElementById('h-nombre').value = s.nombre;
+  document.getElementById('h-desc').value = s.desc;
+  document.getElementById('h-categoria').value = s.cat;
+  document.getElementById('h-hora').value = s.hora;
+  const idx = EMOJIS.indexOf(s.emoji);
+  document.querySelectorAll('.emoji-opcion').forEach((el, j) => {
+    el.classList.toggle('seleccionado', j === idx);
+  });
+}
+
+function seleccionarEmoji(el) {
+  document.querySelectorAll('.emoji-opcion').forEach(e => e.classList.remove('seleccionado'));
+  el.classList.add('seleccionado');
+}
+
+function toggleDiasSemana() {
+  const v = document.getElementById('h-frecuencia').value;
+  document.getElementById('dias-semana-grupo').style.display = v === 'semanal' ? 'block' : 'none';
+}
+
+function toggleDia(el) { el.classList.toggle('activo'); }
+
+function guardarHabito() {
+  const nombre = document.getElementById('h-nombre').value.trim();
+  if (!nombre) { toast('El nombre del hábito es requerido', 'error'); return; }
+  const emoji = document.querySelector('.emoji-opcion.seleccionado')?.dataset.emoji || '⭐';
+  const diasActivos = Array.from(document.querySelectorAll('.dia-check.activo')).map(el => parseInt(el.dataset.dia));
+  const habito = {
+    id: habitoEditandoId || Date.now().toString(),
+    nombre,
+    desc: document.getElementById('h-desc').value.trim(),
+    categoria: document.getElementById('h-categoria').value,
+    hora: document.getElementById('h-hora').value,
+    frecuencia: document.getElementById('h-frecuencia').value,
+    dias: diasActivos,
+    emoji,
+    archivado: false,
+    creadoEn: habitoEditandoId ? undefined : getFechaHoy()
+  };
+  let habitos = getHabitos();
+  if (habitoEditandoId) {
+    const idx = habitos.findIndex(h => h.id === habitoEditandoId);
+    if (idx >= 0) habitos[idx] = { ...habitos[idx], ...habito };
+  } else {
+    habitos.push(habito);
+  }
+  setHabitos(habitos);
+  cerrarModal('modal-habito');
+  renderHabitos();
+  renderDashboard();
+  toast(habitoEditandoId ? 'Hábito actualizado ✓' : 'Hábito creado ✓', 'exito');
+}
+
+function archivarHabito(id) {
+  mostrarConfirm('¿Archivar hábito?', 'El hábito dejará de aparecer en tu lista activa. Puedes crear uno nuevo en cualquier momento.', () => {
+    const habitos = getHabitos().map(h => h.id === id ? {...h, archivado: true} : h);
+    setHabitos(habitos);
+    renderHabitos();
+    renderDashboard();
+    toast('Hábito archivado', 'info');
+  });
+}
+
+/* =============================================
+   RENDER HÁBITOS
+============================================= */
+function renderHabitos() {
+  const habitos = getHabitos().filter(h => !h.archivado);
+  const grid = document.getElementById('habitos-grid');
+  if (!grid) return;
+
+  if (habitos.length === 0) {
+    grid.innerHTML = `
+      <div class="estado-vacio" style="grid-column:1/-1">
+        <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="50" fill="#EFF6FF"/>
+          <path d="M40 60 L55 75 L80 45" stroke="#3DA5D9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="60" cy="60" r="48" stroke="#DBEAFE" stroke-width="3"/>
+        </svg>
+        <h3>¡Aún no tienes hábitos!</h3>
+        <p>Crea tu primer hábito y comienza a construir tu mejor versión</p>
+        <button class="btn-primario" onclick="abrirModalHabito()">+ Crear mi primer hábito</button>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = habitos.map(h => {
+    const completado = isCompletadoHoy(h.id);
+    const racha = getRacha(h.id);
+    const hist = getHistorial7(h.id);
+    return `
+      <div class="habito-card ${completado ? 'completado-hoy' : ''}">
+        <div class="habito-card-header">
+          <div class="habito-icono-nombre">
+            <span class="habito-emoji">${h.emoji}</span>
+            <div>
+              <div class="habito-nombre">${h.nombre}</div>
+              ${h.desc ? `<div class="habito-desc">${h.desc}</div>` : ''}
+            </div>
+          </div>
+          <div class="habito-acciones">
+            <button class="btn-icono" onclick="abrirModalHabito('${h.id}')" data-tooltip="Editar">✏️</button>
+            <button class="btn-icono" onclick="archivarHabito('${h.id}')" data-tooltip="Archivar">📦</button>
+          </div>
+        </div>
+        <div style="margin-bottom:12px">
+          <span class="badge badge-${h.categoria}">${labelCategoria(h.categoria)}</span>
+          <span style="margin-left:8px;font-size:0.75rem;color:var(--gris-500)">${labelHora(h.hora)}</span>
+        </div>
+        <div class="habito-meta">
+          <div class="habito-racha">
+            🔥 <span class="racha-num">${racha}</span> días de racha
+          </div>
+          <button class="btn-completar ${completado ? 'hecho' : ''}"
+            onclick="marcarCompletado('${h.id}')"
+            data-tooltip="${completado ? 'Completado hoy' : 'Marcar como hecho'}">
+            ${completado ? '✓' : '○'}
+          </button>
+        </div>
+        <div class="mini-historial">
+          ${hist.map(d => `<div class="mini-dia ${d}"></div>`).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function labelCategoria(c) {
+  const m = {salud:'💚 Salud', mente:'🧠 Mente', relaciones:'❤️ Relaciones', trabajo:'💼 Trabajo', finanzas:'💰 Finanzas', espiritual:'🌟 Espiritual'};
+  return m[c] || c;
+}
+function labelHora(h) {
+  const m = {manana:'🌅 Mañana', tarde:'☀️ Tarde', noche:'🌙 Noche', cualquier:'🕐 Flexible'};
+  return m[h] || h;
+}
+
+/* =============================================
+   RENDER DASHBOARD
+============================================= */
+function renderDashboard() {
+  renderFraseDia();
+  renderStatsDashboard();
+  renderGraficaSemanal();
+  renderCalendario();
+  renderTopHabitos();
+}
+
+function renderFraseDia() {
+  const diaAño = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+  const f = FRASES[diaAño % FRASES.length];
+  const el = document.getElementById('frase-dia-texto');
+  const ea = document.getElementById('frase-dia-autor');
+  if (el) el.textContent = f.texto;
+  if (ea) ea.textContent = `— ${f.autor}`;
+}
+
+function renderStatsDashboard() {
+  const habitos = getHabitos().filter(h => !h.archivado);
+  const r = getRegistros();
+  const hoy = getFechaHoy();
+
+  // Racha global (días consecutivos con al menos 1 hábito completado)
+  let rachaGlobal = 0;
+  for (let i = 0; i < 365; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const f = d.toISOString().split('T')[0];
+    const datos = r[f] || {};
+    const tieneAlgo = Object.values(datos).some(v => v);
+    if (tieneAlgo) rachaGlobal++;
+    else if (i > 0) break;
+  }
+
+  // Completados hoy
+  const completadosHoy = habitos.filter(h => isCompletadoHoy(h.id)).length;
+  const pctHoy = habitos.length > 0 ? Math.round((completadosHoy / habitos.length) * 100) : 0;
+
+  // Cumplimiento semanal promedio
+  let sumaSem = 0;
+  habitos.forEach(h => sumaSem += getCumplimientoSemana(h.id));
+  const pctSem = habitos.length > 0 ? Math.round(sumaSem / habitos.length) : 0;
+
+  const el = document.getElementById('stats-cards');
+  if (!el) return;
+  el.innerHTML = `
+    <div class="card stat-card">
+      <div class="stat-numero">${completadosHoy}/${habitos.length}</div>
+      <div class="stat-label">Hábitos hoy</div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-numero">${pctHoy}%</div>
+      <div class="stat-label">Cumplimiento hoy</div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-numero">🔥${rachaGlobal}</div>
+      <div class="stat-label">Días de racha</div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-numero">${pctSem}%</div>
+      <div class="stat-label">Promedio semanal</div>
+    </div>
+  `;
+}
+
+function renderGraficaSemanal() {
+  const habitos = getHabitos().filter(h => !h.archivado);
+  const r = getRegistros();
+  const dias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const hoy = new Date();
+
+  // Últimos 7 días
+  const datos = Array.from({length:7}, (_,i) => {
+    const d = new Date(hoy);
+    d.setDate(hoy.getDate() - (6-i));
+    const f = d.toISOString().split('T')[0];
+    const datos = r[f] || {};
+    const completados = habitos.filter(h => datos[h.id]).length;
+    const pct = habitos.length > 0 ? Math.round((completados / habitos.length) * 100) : 0;
+    return { label: dias[d.getDay()], pct, fecha: f };
+  });
+
+  const el = document.getElementById('grafica-semanal');
+  if (!el) return;
+
+  const barras = datos.map(d => {
+    const color = d.pct >= 80 ? '#22C55E' : d.pct >= 50 ? '#F59E0B' : d.pct > 0 ? '#EF4444' : '#E2E8F0';
+    return `
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+        <div style="font-size:0.7rem;color:var(--gris-500);margin-bottom:4px">${d.pct}%</div>
+        <div class="barra-dia" style="height:${Math.max(d.pct*0.8,4)}px;background:${color};width:100%"></div>
+        <div class="barra-label">${d.label}</div>
+      </div>
+    `;
+  }).join('');
+
+  el.innerHTML = `<div class="grafica-barras">${barras}</div>`;
+}
+
+function renderCalendario() {
+  const habitos = getHabitos().filter(h => !h.archivado);
+  const r = getRegistros();
+  const hoy = new Date();
+  const año = hoy.getFullYear();
+  const mes = hoy.getMonth();
+
+  const primerDia = new Date(año, mes, 1).getDay();
+  const diasMes = new Date(año, mes + 1, 0).getDate();
+
+  const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const todayStr = getFechaHoy();
+
+  let html = `
+    <div class="cal-header"><span class="cal-mes">${meses[mes]} ${año}</span></div>
+    <div class="cal-dias-sem">
+      ${['D','L','M','X','J','V','S'].map(d=>`<div class="cal-dia-sem">${d}</div>`).join('')}
+    </div>
+    <div class="cal-grid">
+      ${Array(primerDia).fill('<div class="cal-dia vacio"></div>').join('')}
+  `;
+
+  for (let dia = 1; dia <= diasMes; dia++) {
+    const f = `${año}-${String(mes+1).padStart(2,'0')}-${String(dia).padStart(2,'0')}`;
+    let clase = 'cal-dia';
+    if (f === todayStr) clase += ' hoy';
+    else if (f > todayStr) clase += ' futuro';
+    else if (habitos.length > 0) {
+      const datos = r[f] || {};
+      const completados = habitos.filter(h => datos[h.id]).length;
+      const pct = (completados / habitos.length) * 100;
+      if (pct >= 80) clase += ' verde';
+      else if (pct >= 50) clase += ' amarillo';
+      else if (pct > 0) clase += ' rojo';
+    }
+    html += `<div class="${clase}" title="${f}">${dia}</div>`;
+  }
+  html += '</div>';
+
+  const el = document.getElementById('calendario-mini');
+  if (el) el.innerHTML = html;
+}
+
+function renderTopHabitos() {
+  const habitos = getHabitos().filter(h => !h.archivado);
+  const el = document.getElementById('top-habitos');
+  if (!el) return;
+
+  if (habitos.length === 0) {
+    el.innerHTML = '<div style="color:var(--gris-500);font-size:0.88rem;padding:12px 0">Crea hábitos para ver tus mejores desempeños aquí.</div>';
+    return;
+  }
+
+  const sorted = habitos.map(h => ({
+    ...h, racha: getRacha(h.id), pct: getCumplimientoMes(h.id)
+  })).sort((a,b) => b.racha - a.racha).slice(0, 3);
+
+  el.innerHTML = sorted.map(h => `
+    <div class="top-habito-item">
+      <span class="top-habito-icono">${h.emoji}</span>
+      <div class="top-habito-info">
+        <div class="top-habito-nombre">${h.nombre}</div>
+        <div class="top-habito-racha">🔥 ${h.racha} días de racha</div>
+      </div>
+      <div>
+        <div class="top-habito-bar">
+          <div class="top-habito-fill" style="width:${h.pct}%"></div>
+        </div>
+        <div style="font-size:0.7rem;text-align:right;color:var(--gris-500);margin-top:2px">${h.pct}%</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* =============================================
+   RENDER PROGRESO
+============================================= */
+function renderProgreso() {
+  renderGraficaLinea();
+  renderTablaProgreso();
+  renderDiasPerfectos();
+}
+
+function renderGraficaLinea() {
+  const canvas = document.getElementById('canvas-progreso');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const habitos = getHabitos().filter(h => !h.archivado);
+  const r = getRegistros();
+  const w = canvas.parentElement.clientWidth - 48;
+  canvas.width = w;
+  canvas.height = 120;
+
+  const dias = 30;
+  const datos = [];
+  const etiquetas = [];
+  for (let i = dias - 1; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const f = d.toISOString().split('T')[0];
+    const dd = r[f] || {};
+    const completados = habitos.filter(h => dd[h.id]).length;
+    const pct = habitos.length > 0 ? (completados / habitos.length) * 100 : 0;
+    datos.push(pct);
+    etiquetas.push(i % 5 === 0 ? d.getDate() : '');
+  }
+
+  ctx.clearRect(0, 0, w, 120);
+  const padX = 30, padY = 10;
+  const dw = w - padX * 2;
+  const dh = 80;
+
+  // Grid
+  ctx.strokeStyle = '#E2E8F0';
+  ctx.lineWidth = 1;
+  [0, 25, 50, 75, 100].forEach(pct => {
+    const y = padY + dh - (pct / 100) * dh;
+    ctx.beginPath();
+    ctx.moveTo(padX, y);
+    ctx.lineTo(padX + dw, y);
+    ctx.stroke();
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '9px sans-serif';
+    ctx.fillText(pct + '%', 2, y + 3);
+  });
+
+  // Línea
+  ctx.beginPath();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#1E6AC1';
+  ctx.lineJoin = 'round';
+  datos.forEach((v, i) => {
+    const x = padX + (i / (dias - 1)) * dw;
+    const y = padY + dh - (v / 100) * dh;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Relleno
+  ctx.beginPath();
+  datos.forEach((v, i) => {
+    const x = padX + (i / (dias - 1)) * dw;
+    const y = padY + dh - (v / 100) * dh;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.lineTo(padX + dw, padY + dh);
+  ctx.lineTo(padX, padY + dh);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, padY, 0, padY + dh);
+  grad.addColorStop(0, 'rgba(30,106,193,0.18)');
+  grad.addColorStop(1, 'rgba(30,106,193,0)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Puntos
+  datos.forEach((v, i) => {
+    const x = padX + (i / (dias - 1)) * dw;
+    const y = padY + dh - (v / 100) * dh;
+    if (i % 5 === 0) {
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#1E6AC1';
+      ctx.fill();
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '9px sans-serif';
+      ctx.fillText(etiquetas[i], x - 4, padY + dh + 14);
+    }
+  });
+}
+
+function renderTablaProgreso() {
+  const habitos = getHabitos().filter(h => !h.archivado);
+  const tbody = document.getElementById('tbody-progreso');
+  if (!tbody) return;
+
+  tbody.innerHTML = habitos.map(h => {
+    const sem = getCumplimientoSemana(h.id);
+    const mes = getCumplimientoMes(h.id);
+    const racha = getRacha(h.id);
+    const record = getRachaRecord(h.id);
+    const colSem = sem >= 80 ? '#22C55E' : sem >= 50 ? '#F59E0B' : '#EF4444';
+    const colMes = mes >= 80 ? '#22C55E' : mes >= 50 ? '#F59E0B' : '#EF4444';
+    return `
+      <tr>
+        <td><span style="font-size:1.1rem;margin-right:8px">${h.emoji}</span>${h.nombre}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="progreso-bar"><div class="progreso-fill" style="width:${sem}%;background:${colSem}"></div></div>
+            <span style="font-size:0.8rem;font-weight:600;color:${colSem}">${sem}%</span>
+          </div>
+        </td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="progreso-bar"><div class="progreso-fill" style="width:${mes}%;background:${colMes}"></div></div>
+            <span style="font-size:0.8rem;font-weight:600;color:${colMes}">${mes}%</span>
+          </div>
+        </td>
+        <td>🔥 ${racha} días</td>
+        <td>⭐ ${record} días</td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--gris-500);padding:24px">No hay hábitos activos</td></tr>';
+}
+
+function renderDiasPerfectos() {
+  const habitos = getHabitos().filter(h => !h.archivado);
+  const r = getRegistros();
+  const el = document.getElementById('dias-perfectos');
+  if (!el) return;
+
+  if (habitos.length === 0) {
+    el.innerHTML = '<p style="color:var(--gris-500);font-size:0.88rem">Crea hábitos para ver tus días perfectos.</p>';
+    return;
+  }
+
+  const diasPerfectos = Object.entries(r)
+    .filter(([f, dd]) => {
+      const completados = habitos.filter(h => dd[h.id]).length;
+      return completados === habitos.length && habitos.length > 0;
+    })
+    .sort(([a], [b]) => b.localeCompare(a))
+    .slice(0, 10);
+
+  if (diasPerfectos.length === 0) {
+    el.innerHTML = '<p style="color:var(--gris-500);font-size:0.88rem">¡Aún no hay días perfectos! Completa todos tus hábitos en un día para que aparezcan aquí. 💪</p>';
+    return;
+  }
+
+  el.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
+    diasPerfectos.map(([f]) => `
+      <div style="background:linear-gradient(135deg,#DCFCE7,#BBF7D0);border-radius:10px;padding:10px 16px;text-align:center;border:1px solid #86EFAC">
+        <div style="font-size:1.2rem">🌟</div>
+        <div style="font-size:0.8rem;font-weight:700;color:#15803D">${formatearFecha(f).split(',')[0]}</div>
+        <div style="font-size:0.72rem;color:#166534">${f}</div>
+      </div>
+    `).join('') + '</div>';
+}
+
+function exportarResumen() {
+  const habitos = getHabitos().filter(h => !h.archivado);
+  let texto = `=== RESUMEN DE HÁBITOS - ${usuarioActual} ===\n`;
+  texto += `Generado: ${new Date().toLocaleString('es-MX')}\n\n`;
+  texto += `ESTADÍSTICAS GENERALES\n`;
+  texto += `Total hábitos activos: ${habitos.length}\n`;
+  texto += `Hábitos completados hoy: ${habitos.filter(h => isCompletadoHoy(h.id)).length}\n\n`;
+  texto += `DETALLE POR HÁBITO\n`;
+  habitos.forEach(h => {
+    texto += `\n${h.emoji} ${h.nombre}\n`;
+    texto += `  Categoría: ${h.categoria}\n`;
+    texto += `  Racha actual: ${getRacha(h.id)} días\n`;
+    texto += `  Racha récord: ${getRachaRecord(h.id)} días\n`;
+    texto += `  Cumplimiento semanal: ${getCumplimientoSemana(h.id)}%\n`;
+    texto += `  Cumplimiento mensual: ${getCumplimientoMes(h.id)}%\n`;
+  });
+  const blob = new Blob([texto], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `habitos-${usuarioActual}-${getFechaHoy()}.txt`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('Resumen exportado ✓', 'exito');
+}
+
+/* =============================================
+   RENDER DIARIO
+============================================= */
+function renderDiario() {
+  const notas = cargar('notas', []);
+  const hoy = getFechaHoy();
+  const el = document.getElementById('diario-fecha-hoy');
+  if (el) el.textContent = formatearFecha(hoy);
+  renderEstadsDiario(notas);
+  renderNotasFiltradas('');
+}
+
+function renderEstadsDiario(notas) {
+  const el = document.getElementById('diario-stats');
+  if (!el) return;
+  const palabras = notas.reduce((acc, n) => acc + n.contenido.split(' ').filter(Boolean).length, 0);
+  const promPal = notas.length > 0 ? Math.round(palabras / notas.length) : 0;
+  el.innerHTML = `
+    <div class="diario-stat"><div class="diario-stat-num">${notas.length}</div><div class="diario-stat-label">Entradas totales</div></div>
+    <div class="diario-stat"><div class="diario-stat-num">${promPal}</div><div class="diario-stat-label">Palabras promedio</div></div>
+    <div class="diario-stat"><div class="diario-stat-num">${palabras}</div><div class="diario-stat-label">Palabras totales</div></div>
+  `;
+}
+
+function guardarNota() {
+  const contenido = document.getElementById('diario-textarea')?.value.trim();
+  if (!contenido) { toast('Escribe algo antes de guardar', 'error'); return; }
+  const nota = {
+    id: Date.now().toString(),
+    fecha: getFechaHoy(),
+    etiqueta: document.getElementById('diario-etiqueta')?.value || 'reflexion',
+    contenido
+  };
+  const notas = cargar('notas', []);
+  notas.unshift(nota);
+  guardar('notas', notas);
+  document.getElementById('diario-textarea').value = '';
+  renderDiario();
+  toast('Nota guardada ✓', 'exito');
+}
+
+function filtrarNotas() {
+  const q = document.getElementById('buscar-notas')?.value.toLowerCase() || '';
+  renderNotasFiltradas(q);
+}
+
+function renderNotasFiltradas(q) {
+  const notas = cargar('notas', []);
+  const filtradas = q ? notas.filter(n => n.contenido.toLowerCase().includes(q)) : notas;
+  const el = document.getElementById('notas-lista');
+  if (!el) return;
+
+  if (filtradas.length === 0) {
+    el.innerHTML = `<div class="estado-vacio" style="padding:32px"><h3>${q ? 'Sin resultados' : 'Sin entradas aún'}</h3><p>${q ? 'Prueba con otra búsqueda' : 'Escribe tu primera nota del día'}</p></div>`;
+    return;
+  }
+
+  const colEtiqueta = {reflexion:'var(--morado)',logro:'var(--verde)',obstaculo:'var(--rojo)',aprendizaje:'var(--amarillo)'};
+  const iconEtiqueta = {reflexion:'💭',logro:'🏆',obstaculo:'⚠️',aprendizaje:'📖'};
+
+  el.innerHTML = filtradas.map(n => `
+    <div class="nota-card etiqueta-${n.etiqueta}">
+      <div class="nota-header">
+        <span class="nota-fecha">${formatearFecha(n.fecha)}</span>
+        <span class="nota-etiqueta-badge" style="background:${colEtiqueta[n.etiqueta]}20;color:${colEtiqueta[n.etiqueta]}">
+          ${iconEtiqueta[n.etiqueta]} ${n.etiqueta}
+        </span>
+      </div>
+      <div class="nota-contenido">${n.contenido}</div>
+      <div class="nota-acciones">
+        <button class="btn-icono" onclick="borrarNota('${n.id}')" data-tooltip="Borrar nota" style="color:var(--gris-500)">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function borrarNota(id) {
+  mostrarConfirm('¿Borrar nota?', 'Esta acción no se puede deshacer.', () => {
+    const notas = cargar('notas', []).filter(n => n.id !== id);
+    guardar('notas', notas);
+    renderDiario();
+    toast('Nota eliminada', 'info');
+  });
+}
+
+/* =============================================
+   RENDER RECURSOS
+============================================= */
+function renderRecursos() {
+  // Pasos del hábito
+  const pasosEl = document.getElementById('pasos-habito');
+  if (pasosEl) {
+    pasosEl.innerHTML = PASOS_HABITO.map((p, i) => `
+      <div class="paso-card" onclick="this.classList.toggle('expandido')" style="border-top-color:${p.color}">
+        <div class="paso-numero" style="background:${p.color}">${i+1}</div>
+        <div style="font-size:1.6rem;margin-bottom:8px">${p.emoji}</div>
+        <div class="paso-nombre">${p.nombre}</div>
+        <div class="paso-desc">${p.desc}</div>
+        <div class="paso-detalle">${p.detalle}</div>
+      </div>
+    `).join('');
+  }
+
+  // Leyes
+  const leyesEl = document.getElementById('leyes-cambio');
+  if (leyesEl) {
+    leyesEl.innerHTML = LEYES.map(l => `
+      <div class="ley-card">
+        <div class="ley-numero">${l.emoji}</div>
+        <div>
+          <div class="ley-nombre">${l.num} Ley: ${l.nombre}</div>
+          <div class="ley-desc">${l.desc}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Citas
+  const citasEl = document.getElementById('citas-libro');
+  if (citasEl) {
+    citasEl.innerHTML = CITAS_LIBRO.map(c => `
+      <div class="cita-card">
+        ${c}
+        <div class="cita-autor">— James Clear, Hábitos Atómicos</div>
+      </div>
+    `).join('');
+  }
+
+  // Diseño de entorno
+  const entornoGuardado = cargar('entorno', ['', '', '']);
+  const el = document.getElementById('entorno-items');
+  if (el) {
+    const prompts = [
+      'Para hacer mis hábitos de salud más fáciles, voy a...',
+      'Para eliminar distracciones durante mi trabajo, voy a...',
+      'Para recordar mis hábitos importantes, voy a...'
+    ];
+    el.innerHTML = prompts.map((p, i) => `
+      <div class="entorno-item">
+        <div class="entorno-num">${i+1}</div>
+        <div style="flex:1">
+          <div style="font-size:0.78rem;color:var(--gris-500);margin-bottom:4px">${p}</div>
+          <input type="text" class="form-input" id="entorno-${i}" value="${entornoGuardado[i] || ''}" placeholder="Escribe tu plan...">
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function guardarEntorno() {
+  const datos = [0,1,2].map(i => document.getElementById(`entorno-${i}`)?.value || '');
+  guardar('entorno', datos);
+  toast('Diseño de entorno guardado ✓', 'exito');
+}
+
+/* =============================================
+   RENDER FRASES
+============================================= */
+function renderFrases() {
+  renderFraseGrande();
+  renderFrasesGrid();
+}
+
+function getFrasesCategoria(cat) {
+  if (cat === 'todas') return FRASES;
+  if (cat === 'favoritas') {
+    const favs = cargar('frases_favoritas', []);
+    return FRASES.filter((_, i) => favs.includes(i));
+  }
+  return FRASES.filter(f => f.cat === cat);
+}
+
+let fraseGrandeIdx = 0;
+
+function renderFraseGrande() {
+  const diaAño = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+  fraseGrandeIdx = diaAño % FRASES.length;
+  actualizarFraseGrande(fraseGrandeIdx);
+}
+
+function actualizarFraseGrande(idx) {
+  const f = FRASES[idx];
+  const el = document.getElementById('frase-grande-texto');
+  const ea = document.getElementById('frase-grande-sub');
+  if (el) el.textContent = f.texto;
+  if (ea) ea.textContent = `— ${f.autor} · ${catLabel(f.cat)}`;
+  fraseGrandeIdx = idx;
+  // Actualizar botón favorita
+  const favs = cargar('frases_favoritas', []);
+  const btn = document.getElementById('btn-fav-grande');
+  if (btn) btn.textContent = favs.includes(idx) ? '⭐ Favorita' : '☆ Favorita';
+}
+
+function siguienteFrase() {
+  const lista = getFrasesCategoria(categoriaFraseActual);
+  const idx = FRASES.indexOf(lista[Math.floor(Math.random() * lista.length)]);
+  actualizarFraseGrande(idx);
+}
+
+function toggleFavGrande() {
+  const favs = cargar('frases_favoritas', []);
+  const idx = fraseGrandeIdx;
+  if (favs.includes(idx)) {
+    guardar('frases_favoritas', favs.filter(f => f !== idx));
+    toast('Eliminada de favoritas', 'info');
+  } else {
+    guardar('frases_favoritas', [...favs, idx]);
+    toast('Agregada a favoritas ⭐', 'exito');
+  }
+  actualizarFraseGrande(idx);
+  renderFrasesGrid();
+}
+
+function filtrarCat(cat, btn) {
+  categoriaFraseActual = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('activo'));
+  btn.classList.add('activo');
+  renderFrasesGrid();
+}
+
+function catLabel(c) {
+  const m = {disciplina:'Disciplina',constancia:'Constancia',crecimiento:'Crecimiento',identidad:'Identidad'};
+  return m[c] || c;
+}
+
+function renderFrasesGrid() {
+  const lista = getFrasesCategoria(categoriaFraseActual);
+  const favs = cargar('frases_favoritas', []);
+  const el = document.getElementById('frases-grid-mini');
+  if (!el) return;
+
+  if (lista.length === 0) {
+    el.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--gris-500);padding:32px">No tienes frases favoritas aún. ⭐ marca algunas.</div>';
+    return;
+  }
+
+  el.innerHTML = lista.map((f, fi) => {
+    const globalIdx = FRASES.indexOf(f);
+    const esFav = favs.includes(globalIdx);
+    return `
+      <div class="frase-mini-card">
+        <button class="btn-fav ${esFav ? 'fav' : ''}" onclick="toggleFavMini(${globalIdx}, this)">★</button>
+        <div style="font-size:0.75rem;color:var(--azul-principal);font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em">${catLabel(f.cat)}</div>
+        "${f.texto}"
+        <div style="font-size:0.72rem;color:var(--gris-500);margin-top:6px">— ${f.autor}</div>
+      </div>
+    `;
+  }).slice(0, 12).join('');
+}
+
+function toggleFavMini(globalIdx, btn) {
+  const favs = cargar('frases_favoritas', []);
+  if (favs.includes(globalIdx)) {
+    guardar('frases_favoritas', favs.filter(f => f !== globalIdx));
+    btn.classList.remove('fav');
+    toast('Eliminada de favoritas', 'info');
+  } else {
+    guardar('frases_favoritas', [...favs, globalIdx]);
+    btn.classList.add('fav');
+    toast('Agregada a favoritas ⭐', 'exito');
+  }
+}
+
+/* =============================================
+   CONFIGURACIÓN
+============================================= */
+function editarNombre() {
+  const nuevo = prompt(`Nombre actual: ${usuarioActual}\nNuevo nombre:`);
+  if (!nuevo || !nuevo.trim()) return;
+  const perfiles = obtenerPerfiles().filter(p => p !== usuarioActual);
+  perfiles.push(nuevo.trim());
+  localStorage.setItem('__perfiles', JSON.stringify(perfiles));
+  // Migrar claves
+  Object.keys(localStorage).forEach(k => {
+    if (k.startsWith(`${usuarioActual}_`)) {
+      const val = localStorage.getItem(k);
+      const newKey = nuevo.trim() + k.substring(usuarioActual.length);
+      localStorage.setItem(newKey, val);
+      localStorage.removeItem(k);
+    }
+  });
+  usuarioActual = nuevo.trim();
+  mostrarApp();
+  toast('Nombre actualizado ✓', 'exito');
+}
+
+function borrarDatos() {
+  mostrarConfirm(
+    '⚠️ ¿Borrar todos los datos?',
+    `Se eliminarán permanentemente todos los hábitos, registros, notas y configuraciones del perfil "${usuarioActual}". Esta acción NO se puede deshacer.`,
+    () => {
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith(`${usuarioActual}_`)) localStorage.removeItem(k);
+      });
+      const perfiles = obtenerPerfiles().filter(p => p !== usuarioActual);
+      localStorage.setItem('__perfiles', JSON.stringify(perfiles));
+      usuarioActual = null;
+      document.getElementById('pantalla-bienvenida').classList.remove('oculto');
+      iniciarBienvenida();
+      toast('Datos eliminados', 'info');
+    }
+  );
+}
+
+/* =============================================
+   MODALES
+============================================= */
+function abrirModal(id) {
+  document.getElementById(id).classList.add('abierto');
+  document.body.style.overflow = 'hidden';
+}
+
+function cerrarModal(id) {
+  document.getElementById(id).classList.remove('abierto');
+  document.body.style.overflow = '';
+}
+
+function mostrarConfirm(titulo, mensaje, callback) {
+  document.getElementById('confirm-titulo').textContent = titulo;
+  document.getElementById('confirm-mensaje').textContent = mensaje;
+  accionConfirmar = callback;
+  abrirModal('modal-confirm');
+}
+
+function confirmarAccion() {
+  if (accionConfirmar) { accionConfirmar(); accionConfirmar = null; }
+  cerrarModal('modal-confirm');
+}
+
+// Cerrar modal al hacer clic fuera
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) cerrarModal(overlay.id);
+  });
+});
+
+/* =============================================
+   TOAST NOTIFICATIONS
+============================================= */
+function toast(mensaje, tipo = 'info', duracion = 3000) {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  const iconos = {exito:'✓', error:'✗', info:'ℹ'};
+  t.className = `toast ${tipo}`;
+  t.innerHTML = `<span>${iconos[tipo] || 'ℹ'}</span> ${mensaje}`;
+  c.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('saliendo');
+    setTimeout(() => t.remove(), 300);
+  }, duracion);
+}
+
+/* =============================================
+   CONFETTI
+============================================= */
+function lanzarConfetti() {
+  const canvas = document.getElementById('canvas-confetti');
+  canvas.style.display = 'block';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const piezas = [];
+  const colores = ['#1E6AC1','#3DA5D9','#22C55E','#F59E0B','#EC4899','#8B5CF6'];
+
+  for (let i = 0; i < 150; i++) {
+    piezas.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height,
+      w: Math.random() * 10 + 5,
+      h: Math.random() * 6 + 3,
+      color: colores[Math.floor(Math.random() * colores.length)],
+      rot: Math.random() * Math.PI * 2,
+      vel: Math.random() * 3 + 2,
+      rotVel: (Math.random() - 0.5) * 0.2
+    });
+  }
+
+  let frames = 0;
+  function animarConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    piezas.forEach(p => {
+      p.y += p.vel;
+      p.rot += p.rotVel;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    frames++;
+    if (frames < 180) confettiAnimId = requestAnimationFrame(animarConfetti);
+    else { ctx.clearRect(0,0,canvas.width,canvas.height); canvas.style.display = 'none'; }
+  }
+  if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+  animarConfetti();
+  toast('🎉 ¡Increíble! ¡Completaste todos tus hábitos de hoy!', 'exito', 4000);
+}
+
+/* =============================================
+   INICIALIZACIÓN
+============================================= */
+window.addEventListener('DOMContentLoaded', () => {
+  iniciarBienvenida();
+  // Cerrar modales con Escape
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.abierto').forEach(m => cerrarModal(m.id));
+      cerrarSidebar();
+    }
+  });
+});
+</script>
+</body>
+</html>
